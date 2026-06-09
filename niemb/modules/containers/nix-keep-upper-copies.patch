@@ -1,0 +1,33 @@
+diff --git a/include/nix/store/local-overlay-store.hh b/include/nix/store/local-overlay-store.hh
+--- a/include/nix/store/local-overlay-store.hh
++++ b/include/nix/store/local-overlay-store.hh
+@@ -42,6 +42,16 @@ struct LocalOverlayStoreConfig : virtual LocalStoreConfig
+           Directory containing the OverlayFS upper layer for this store's store dir.
+         )"};
+ 
++    Setting<bool> keepUpperCopies{
++        (StoreConfig *) this,
++        false,
++        "keep-upper-copies",
++        R"(
++          Keep upper-layer copies during optimisation. This allows a fully
++          seeded persistent upper store to survive replacement of its lower
++          image. Garbage collection still removes unreachable paths.
++        )"};
++
+     Setting<bool> checkMount{
+         (StoreConfig *) this,
+         true,
+diff --git a/local-overlay-store.cc b/local-overlay-store.cc
+--- a/local-overlay-store.cc
++++ b/local-overlay-store.cc
+@@ -235,6 +235,9 @@ void LocalOverlayStore::deleteStorePath(const std::filesystem::path & path, uint64_t
+ 
+ void LocalOverlayStore::optimiseStore()
+ {
++    if (config->keepUpperCopies)
++        return;
++
+     Activity act(*logger, actOptimiseStore);
+ 
+     // Note for LocalOverlayStore, queryAllValidPaths only returns paths in upper layer

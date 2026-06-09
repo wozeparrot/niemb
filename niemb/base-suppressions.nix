@@ -1,0 +1,66 @@
+{
+  lib,
+  config,
+  ...
+}:
+
+{
+  config = lib.mkIf (config.niemb.enable) {
+    niemb.systemd.audit.deny = [
+      "systemd-user-sessions.service"
+      "dbus-org.freedesktop.machine1.service"
+      "dbus-org.freedesktop.import1.service"
+      "systemd-importd.service"
+      "systemd-pcrlogin@.service"
+      "systemd-pcrextend@.service"
+      "systemd-pcrextend.socket"
+      "syslog.socket"
+      "systemd-journalctl@.service"
+      "systemd-journalctl.socket"
+      "systemd-journald-sync@.service"
+      "systemd-journal-catalog-update.service"
+      "systemd-journald-varlink@.socket"
+      "systemd-journald@.socket"
+      "systemd-nspawn@.service"
+      "systemd-journald@.service"
+      "systemd-journald-audit.socket"
+      "systemd-boot-random-seed.service"
+      "systemd-bless-boot.service"
+      "system.slice"
+      "sleep-actions.service"
+      "run-initramfs.mount"
+      "prepare-kexec.service"
+      "post-boot.service"
+      "networking-scripted.target"
+      "network.target"
+      "generate-shutdown-ramfs.service"
+      "-.slice"
+      "fs.target"
+      "keys.target"
+      "kmod-static-nodes.service"
+      "lastlog2-import.service"
+      "linger-users.service"
+      "network-local-commands.service"
+      "remote-fs.target"
+      "run-wrappers.mount"
+      "suid-sgid-wrappers.service"
+      "sysinit-reactivation.target"
+      "systemd-backlight@.service"
+      "systemd-hostnamed.service"
+      "systemd-localed.service"
+      "systemd-makefs@.service"
+      "systemd-mkswap@.service"
+      "systemd-pstore.service"
+      "systemd-random-seed.service"
+      "systemd-timedated.service"
+      "systemd-tmpfiles-clean.service"
+      "systemd-tmpfiles-clean.timer"
+      "systemd-tmpfiles-resetup.service"
+      "systemd-tmpfiles-setup-dev-early.service"
+      "systemd-tmpfiles-setup-dev.service"
+      "systemd-update-utmp.service"
+      "user.slice"
+      "user@.service"
+    ];
+  };
+}
