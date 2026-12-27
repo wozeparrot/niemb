@@ -44,6 +44,7 @@
   ];
   niemb.storePaths = with pkgs; [
     git
+    fastfetch-unwrapped
     python3
     llvmPackages_latest.clang
     llvmPackages_latest.clang-unwrapped

@@ -69,6 +69,7 @@ let
             # Nix records the current time; normalize it for reproducible images.
             sqlite3 "$NIX_STATE_DIR/db/db.sqlite" 'UPDATE ValidPaths SET registrationTime = 1; VACUUM;'
             echo ${roots} > root/etc/niemb-store/root
+            ${symlinkBuilder}
           ''
         else
           ''
@@ -91,7 +92,10 @@ let
         );
 
         passAsFile = [ "contents" ];
-        contents = builtins.toJSON (map (c: { inherit (c) source dlopen; }) storeInputs);
+        contents = builtins.toJSON {
+          contents = map (c: { inherit (c) source target dlopen; }) storeInputs;
+          symlinks = cfg.symlinks;
+        };
 
         assertionsChecked = lib.boolToString (
           lib.asserts.checkAssertWarn config.assertions config.warnings true
@@ -103,7 +107,6 @@ let
         mkdir -p root/{etc,proc,sys,dev,tmp,run,var/empty,rom,root}
         touch root/etc/machine-id
         ${storeBuilder}
-        ${symlinkBuilder}
         (cd root && find . -exec touch -h -d '@1' '{}' +)
 
         (cd root && find . -print0 | sort -z | cpio --quiet -o -H newc -R +0:+0 --reproducible --null > "$out/rootfs.cpio")
